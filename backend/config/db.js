@@ -1,14 +1,15 @@
-const mongoose=require("mongoose");
+const mysql = require("mysql2");
 
-const connectDB=async()=>{
-    try{
-        await mongoose.connect(process.env.MONGO_URI);
-        console.log("mongoDB connected ");
-    }
-    catch(error){
-        console.log("mongodb not connected",error);
-        //process.exit(1);
-    }
-};
+const db=mysql.createConnection({
+    host:'localhost',
+    user:'root',
+    password:'',
+    database:'epms'
+});
 
-module.exports=connectDB;
+db.connect(err =>{
+    if(err) throw err;
+    console.log('database connected');
+});
+
+module.exports = db;

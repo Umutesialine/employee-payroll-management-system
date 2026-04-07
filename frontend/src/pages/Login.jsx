@@ -3,42 +3,61 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [form, setForm] = useState({});
   const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+  const handleChange = e => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const login = async () => {
+    if (!form.userName || !form.password) {
+      alert("Please enter username and password");
+      return;
+    }
 
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/login", {
-        email,
-        password,
-      });
+      const res = await axios.post("http://localhost:5000/api/login", form);
 
-      // Save token
-      localStorage.setItem("token", res.data.token);
+      if (res.data.success) {
+        // Save user info
+        localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      // Redirect to home
-      navigate("/home");
-
+        // Redirect to dashboard
+        navigate("/dashboard");
+      } else {
+        alert(res.data.message || "Invalid credentials");
+      }
     } catch (error) {
-      alert(error.response.data.message);
+      console.log(error.response ? error.response.data : error.message);
+      alert(error.response ? error.response.data.message : "Server error, try again later");
     }
   };
 
   return (
-    <div>
-      <h2>Login</h2>
-      <form onSubmit={handleLogin}>
-        <input type="email" placeholder="Email"
-          onChange={(e) => setEmail(e.target.value)} /><br/>
+    <div className="flex h-screen items-center justify-center bg-gray-100">
+      <div className="bg-white p-6 rounded shadow w-80">
+        <h2 className="text-xl mb-4">Login</h2>
 
-        <input type="password" placeholder="Password"
-          onChange={(e) => setPassword(e.target.value)} /><br/>
+        <input
+          name="userName"
+          placeholder="Username"
+          onChange={handleChange}
+          className="border p-2 w-full mb-2"
+        />
 
-        <button type="submit">Login</button>
-      </form>
+        <input
+          name="password"
+          type="password"
+          placeholder="Password"
+          onChange={handleChange}
+          className="border p-2 w-full mb-2"
+        />
+
+        <button onClick={login} className="bg-blue-500 text-white w-full p-2">
+          Login
+        </button>
+      </div>
     </div>
   );
 }
